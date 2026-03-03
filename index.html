@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
+    <title>SISTEMA INTEGRADO DE ANÁLISIS DE DATOS</title>
+    <!-- Estilos principales y tipografía -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Librería externa para la generación de gráficos interactivos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="theme-blue">
+    <!-- Marca de agua decorativa: Identidad visual del autor -->
+    <div class="watermark">Yazir</div>
+    
+    <!-- CABECERA PRINCIPAL: Controles globales y Navegación -->
+    <header class="app-header">
+        <div id="header-scroll-content">
+            <!-- Controles de configuración (Tema, Ayuda, Purificación) -->
+            <div class="top-controls">
+                <button class="btn-discrete" id="theme-toggle" onclick="toggleTheme()">🌓 Cambiar Tema</button>
+                <button class="btn-discrete" onclick="openHelp('manual_maestro')">📖 Ayuda</button>
+                <button class="btn-discrete danger-text" onclick="resetAll()">✨ Purificar Laboratorio ✨</button>
+            </div>
+            <!-- Título y Subtítulo de la Suite -->
+            <div class="hero-section">
+                <h1 class="main-title">LABORATORIO <span class="accent-text">ANALÍTICO</span></h1>
+                <p class="subtitle">probabilidad  • Yazir Edition</p>
+            </div>
+        </div>
+        <!-- Sistema de pestañas para navegación entre módulos -->
+        <nav class="app-nav">
+            <button onclick="switchTab('est')" class="nav-item active" id="btn-est">📊 Estadística</button>
+            <button onclick="switchTab('conj')" class="nav-item" id="btn-conj">⋃ Conjuntos</button>
+            <button onclick="switchTab('prob')" class="nav-item" id="btn-prob">🎲 Probabilidad</button>
+            <button onclick="switchTab('comb')" class="nav-item" id="btn-comb">🔢 Combinatoria</button>
+        </nav>
+    </header>
+
+    <main class="window-container">
+        <!-- SECCIÓN 1: MÓDULO DE ESTADÍSTICA 
+             Procesamiento de datos descriptivos, medidas de tendencia central y gráficos. -->
+        <section id="tab-est" class="app-window active">
+            <div class="window-header">
+                <h2>Análisis de Datos Estadísticos</h2>
+                <button class="btn-info-small" onclick="openHelp('info_est')">?</button>
+            </div>
+            <div class="window-body">
+                <!-- Área de entrada: Captura y validación de datos numéricos -->
+                <div class="chart-wrapper mb-20">
+                    <div class="chart-header">
+                        <h4>Entrada de Datos</h4>
+                        <button class="btn-info-small" onclick="openHelp('info_entrada')">?</button>
+                    </div>
+                    <div class="input-area">
+                        <label>Ingresa los datos numéricos (Separados por comas)</label>
+                        <textarea id="inputData" placeholder="Ej: 12, 45, 23, 67, 34, 12, 89, 45, 23..."></textarea>
+                        <div class="actions-grid">
+                            <button class="btn btn-primary" onclick="executeStatisticalAnalysis()">Calcular Informe</button>
+                            <button class="btn btn-secondary" onclick="setSample('est')">Gen. 20 Datos</button>
+                            <button class="btn btn-secondary" onclick="addSample('est')">+5 Datos</button>
+                            <button class="btn btn-danger" onclick="clearSection('est')">Limpiar Todo</button>
+                        </div>
+                    </div>
+                </div>
+                            
+                <!-- Bloque Teórico: Conceptos fundamentales (Universo, Población, Muestra) -->
+                <div class="dual-pane mt-20">
+                    <div class="info-card-aesthetic">
+                        <div class="chart-header">
+                            <h4>Universo, Población y Muestra</h4>
+                            <button class="btn-info-small" onclick="openHelp('info_upm')">?</button>
+                        </div>
+                        <p>El <strong>Universo</strong> es el total de elementos. La <strong>Población</strong> es el grupo específico de interés y la <strong>Muestra</strong> es la parte capturada para el análisis.</p>
+                        <p class="highlight-text">Muestra: los <span id="stat-n-desc">0</span> datos capturados.</p>
+                    </div>
+                    <div class="info-card-aesthetic">
+                        <div class="chart-header">
+                            <h4>Censo y Muestreo</h4>
+                            <button class="btn-info-small" onclick="openHelp('info_cm')">?</button>
+                        </div>
+                        <p>Un <strong>Censo</strong> estudia a todos los miembros de la población. El <strong>Muestreo</strong> es la técnica para seleccionar una parte representativa.</p>
+                    </div>
+                </div>
+                                            
+                <!-- Parámetros de Dispersión: Valores extremos y Amplitud -->
+                <div class="parameters-row mt-20">
+                    <div class="param-card">
+                        <div class="chart-header"><span>Mínimo</span><button class="btn-info-small" onclick="openHelp('info_min')">?</button></div>
+                        <div id="box-min">-</div>
+                    </div>
+                    <div class="param-card">
+                        <div class="chart-header"><span>Máximo</span><button class="btn-info-small" onclick="openHelp('info_max')">?</button></div>
+                        <div id="box-max">-</div>
+                    </div>
+                    <div class="param-card">
+                        <div class="chart-header"><span>Rango</span><button class="btn-info-small" onclick="openHelp('info_range')">?</button></div>
+                        <div id="box-rango">-</div>
+                    </div>
+                    <div class="param-card highlighted-total">
+                        <div class="chart-header"><span>Total (n)</span><button class="btn-info-small" onclick="openHelp('info_total_n')">?</button></div>
+                        <div id="box-total">-</div>
+                    </div>
+                </div>
+                                                            
+                <!-- Medidas de Tendencia Central: Media, Mediana y Moda -->
+                <div class="results-grid mt-40">
+                    <div class="metric-card">
+                        <div class="chart-header"><span>Media</span><button class="btn-info-small" onclick="openHelp('info_media')">?</button></div>
+                        <div id="val-media">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="chart-header"><span>Mediana</span><button class="btn-info-small" onclick="openHelp('info_mediana')">?</button></div>
+                        <div id="val-mediana">-</div>
+                    </div>
+                    <div class="metric-card" style="grid-column: span 1;">
+                        <div class="chart-header"><span>Moda</span><button class="btn-info-small" onclick="openHelp('info_moda')">?</button></div>
+                        <div id="val-moda" style="font-size: 1.2rem; word-break: break-word;">-</div>
+                    </div>
+                </div>
+        
+                <!-- Tabla de Frecuencias: Distribución de intervalos y porcentajes -->
+                <div class="chart-wrapper mt-40">
+                    <div class="chart-header">
+                        <h4>Tabla de Frecuencias Agrupadas</h4>
+                        <button class="btn-info-small" onclick="openHelp('info_tabla')">?</button>
+                    </div>
+                    <div class="table-container" id="frequencyTableContainer">
+                        <p class="empty-state">Ingrese al menos 20 datos para generar la tabla.</p>
+                    </div>
+                </div>
+        
+                <!-- Visualizaciones Gráficas: Representación visual del comportamiento de datos -->
+                <div class="visual-grid mt-40">
+                    <div class="chart-wrapper">
+                        <div class="chart-header">
+                            <h4>Histograma</h4>
+                            <button class="btn-info-small" onclick="openHelp('info_histograma')">?</button>
+                        </div>
+                        <div class="canvas-h"><canvas id="histogramChart"></canvas></div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div class="chart-header">
+                            <h4>Polígono de Frecuencias</h4>
+                            <button class="btn-info-small" onclick="openHelp('info_poligono')">?</button></div>
+
+                        <div class="canvas-h"><canvas id="polygonChart"></canvas></div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div class="chart-header">
+                            <h4>Ojiva (Frec. Acumulada)</h4>
+                            <button class="btn-info-small" onclick="openHelp('info_ojiva')">?</button>
+                        </div>
+                        <div class="canvas-h"><canvas id="ogiveChart"></canvas></div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div class="chart-header">
+                            <h4>Diagrama de Pareto</h4>
+                            <button class="btn-info-small" onclick="openHelp('info_pareto')">?</button>
+                        </div>
+                        <div class="canvas-h"><canvas id="paretoChart"></canvas></div>
+                    </div>
+                    <!-- Diagrama de Tallo y Hoja para análisis detallado -->
+                    <div class="chart-wrapper full-row">
+                        <div class="chart-header">
+                            <h4>Diagrama de Tallo y Hoja</h4>
+                            <button class="btn-info-small" onclick="openHelp('info_tallo_hoja')">?</button>
+                        </div>
+                        <div id="stemLeafContainer" class="stem-leaf-display">Cargue datos para visualizar.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SECCIÓN 2: MÓDULO DE TEORÍA DE CONJUNTOS 
+             Operaciones lógicas: Unión, Intersección y Diferencia entre grupos. -->
+        <section id="tab-conj" class="app-window">
+            <div class="window-header">
+                <h2>Operaciones Lógicas de Conjuntos</h2>
+                <button class="btn-info-small" onclick="openHelp('info_conj')">?</button>
+            </div>
+            <div class="window-body">
+                <div class="dual-pane">
+                    <div class="pane">
+                        <label>Conjunto A</label>
+                        <input type="text" id="inputA" placeholder="Datos de A">
+                        <button class="btn btn-secondary full-w" onclick="addSample('conj-a')">+5 a A</button>
+                    </div>
+                    <div class="pane">
+                        <label>Conjunto B</label>
+                        <input type="text" id="inputB" placeholder="Datos de B">
+                        <button class="btn btn-secondary full-w" onclick="addSample('conj-b')">+5 a B</button>
+                    </div>
+                </div>
+                <div class="actions-grid mt-20">
+                    <button class="btn btn-primary" onclick="executeSetOperations()">Ejecutar Comparación</button>
+                    <button class="btn btn-secondary" onclick="setSample('conj')">Ejemplo Aleatorio</button>
+                    <button class="btn btn-danger" onclick="clearSection('conj')">Resetear</button>
+                </div>
+                <!-- Resultados de las operaciones lógicas -->
+                <div id="setResults" class="output-card"></div>
+            </div>
+        </section>
+        
+        <!-- SECCIÓN 3: MÓDULO DE PROBABILIDAD 
+             Análisis de probabilidad empírica, reglas multiplicativas y diagramas de árbol. -->
+        <section id="tab-prob" class="app-window">
+            <div class="window-header">
+                <h2>Módulo de Probabilidad Analítica</h2>
+                <button class="btn-info-small" onclick="openHelp('info_prob_full')">?</button>
+            </div>
+            <div class="window-body">
+                <!-- Configuración de Experimento: Espacio Muestral y Eventos -->
+                <div class="chart-wrapper mb-20" style="border-color: var(--accent); box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);">
+                    <div class="chart-header">
+                        <h4>Configuración del Experimento Empírico</h4>
+                        <div class="header-actions">
+                            <button class="btn btn-secondary btn-small" onclick="loadStatsToProb()">📥 Importar de Estadística</button>
+                            <button class="btn btn-secondary btn-small" onclick="generateRandomProbExperiment()">🎲 Azar</button>
+                        </div>
+                    </div>
+                    
+                    <div class="prob-inner-container">
+                        <div id="experimentContext" class="context-box mb-20">
+                            Experimento: Sin cargar. Inicie un experimento aleatorio o importe datos.
+                        </div>
+                        
+                        <div class="mt-20">
+                            <label>Espacio Muestral (S) - Resultados Posibles</label>
+                            <div id="sampleSpaceView" class="sample-space-display mb-20">Esperando datos...</div>
+                        </div>
+
+                        <hr style="border: 0; border-top: 1px solid var(--border); margin: 25px 0;">
+
+                        <div class="prob-controls-grid">
+                            <div class="input-group">
+                                <label>Condición del Evento (E)</label>
+                                <select id="probCondition">
+                                    <option value="eq">Dato es igual a k (x = k)</option>
+                                    <option value="gte">Dato es mayor o igual a k (x ≥ k)</option>
+                                    <option value="lte">Dato es menor o igual a k (x ≤ k)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Valor comparativo (k)</label>
+                                <div style="display:flex; gap:10px;">
+                                    <input type="number" id="probKValue" placeholder="k" style="margin-bottom:0;">
+                                    <button class="btn btn-secondary" onclick="generateRandomK()" style="padding: 10px 15px;">🎲</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary mt-20" style="width: 100%;" onclick="calculateEmpiricalProb()">Calcular Probabilidad P(E)</button>
+                    </div>
+                    <!-- Terminal de Resultados: Muestra el cálculo paso a paso -->
+                    <div id="terminalProbOutput" class="terminal-style mt-20" style="display:none;"></div>
+                </div>
+                        
+                <!-- Submódulo: Regla Multiplicativa y Representación Jerárquica -->
+                <div class="chart-wrapper">
+                    <div class="chart-header">
+                        <h4>Regla Multiplicativa y Árbol de Decisión</h4>
+                        <div class="header-actions" style="display: flex; gap: 10px; align-items: center;">
+                            <button class="btn btn-secondary btn-small" onclick="setRandomTreeExample()" title="Cargar ejemplo realista">🎲 Ejemplo</button>
+                            <button class="btn btn-secondary btn-small" onclick="addStepInput()">+ Añadir Paso</button>
+                            <button class="btn-info-small" onclick="openHelp('info_arbol')">?</button>
+                        </div>
+                    </div>
+                    <div id="stepsContainer" class="steps-list"></div>
+                    <div class="actions-grid mt-20">
+                        <button class="btn btn-primary" onclick="calculateMultiplicativeRule()">Graficar Árbol</button>
+                        <button class="btn btn-danger" onclick="clearProbabilitySection()">Limpiar Probabilidad</button>
+                    </div>
+                </div>
+                <!-- Visualización Dinámica del Árbol -->
+                <div id="multiResult" class="output-card success-border" style="display:none;"></div>
+                <div class="tree-section mt-40">
+                    <div class="window-header">
+                        <h3>Visualización del Árbol</h3>
+                        <button class="btn-info-small" onclick="openHelp('info_arbol')">?</button>
+                    </div>
+                    <div id="treeCanvas" class="tree-viz-container">
+                        <div class="empty-state">Configure los pasos y haga clic en calcular para ver el árbol.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: MÓDULO DE ANÁLISIS COMBINATORIO 
+             Cálculos de Factoriales, Permutaciones y Combinaciones. -->
+        <section id="tab-comb" class="app-window">
+            <div class="window-header">
+                <h2>Análisis Combinatorio</h2>
+                <button class="btn-info-small" onclick="openHelp('info_comb')">?</button>
+            </div>
+            <div class="window-body">
+                <div class="dual-pane">
+                    <div class="pane">
+                        <label>Total (n)</label>
+                        <input type="number" id="inputN" placeholder="n">
+                        <button class="btn btn-secondary full-w" onclick="addSample('comb-n')">+5 a n</button>
+                    </div>
+                    <div class="pane">
+                        <label>Selección (r)</label>
+                        <input type="number" id="inputR" placeholder="r">
+                        <button class="btn btn-secondary full-w" onclick="addSample('comb-r')">+1 a r</button>
+                    </div>
+                </div>
+                <div class="actions-grid mt-20">
+                    <button class="btn btn-primary" onclick="calculateCombinatorics()">Obtener Resultados</button>
+                    <button class="btn btn-secondary" onclick="setSample('comb')">Cargar n/r</button>
+                    <button class="btn btn-danger" onclick="clearSection('comb')">Resetear</button>
+                </div>
+                <!-- Resultados detallados de combinatoria -->
+                <div id="combResults" class="output-card info-border"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL GLOBAL DE AYUDA: Contenedor dinámico de información teórica -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeHelp()">&times;</span>
+            <div class="modal-header-icon" id="modalIcon">📖</div>
+            <h2 id="modalTitle">Guía del Laboratorio</h2>
+            <div id="modalBody" class="modal-body-scroll"></div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ERROR DETALLADO -->
+    <div id="errorModal" class="modal modal-error">
+        <div class="modal-content">
+            <div class="modal-header-icon">⚠️</div>
+            <h2 class="error-title">SISTEMA DE ALERTA</h2>
+            <div id="errorBody" class="modal-body-scroll">
+                <div class="error-q">¿Qué falló?</div>
+                <div id="error-desc" style="color: #94a3b8; margin-top: 5px;"></div>
+                
+                <div class="error-q">¿Cómo solucionarlo?</div>
+                <div id="error-sol" class="error-solution"></div>
+                
+                <div class="error-q">Ejemplo</div>
+                <div id="error-ex" class="error-example"></div>
+            </div>
+            <button class="btn-error-close" onclick="closeError()">Entendido</button>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN DE PURIFICACIÓN -->
+    <div id="confirmPurifyModal" class="modal">
+        <div class="modal-content" style="border-color: var(--danger); text-align: center; max-width: 400px;">
+            <div class="modal-header-icon" style="color: var(--danger); font-size: 5rem; margin-bottom: 10px;">✨</div>
+            <h2 style="color: #fff; font-weight: 900; letter-spacing: 1px; margin-bottom: 15px;">¿PURIFICAR SISTEMA?</h2>
+            <p style="color: var(--text-dim); margin-bottom: 30px; line-height: 1.5;">Se eliminarán permanentemente todos los datos, cálculos y gráficos de todas las secciones.</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <button class="btn btn-danger" style="padding: 15px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;" onclick="executeResetWithEffect()">Confirmar</button>
+                <button class="btn btn-secondary" style="padding: 15px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;" onclick="closeConfirmPurify()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OVERLAY DE ANIMACIÓN DE PURIFICACIÓN -->
+    <div id="purifyOverlay" class="purify-overlay">
+        <div class="purify-content">
+            <div class="purify-spinner"></div>
+            <div class="purify-text">PURIFICANDO LABORATORIO...</div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIÓN TOAST -->
+    <div id="purifyToast" class="toast-notification">¡Sistema Purificado con Éxito! ✨</div>
+
+    <!-- Script principal de lógica y cálculos -->
+    <script src="script.js"></script>
+</body>
+</html>
